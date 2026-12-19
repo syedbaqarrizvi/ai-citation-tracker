@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -289,6 +290,11 @@ def read_csv(path: str) -> list[dict]:
 
 # ---------- Report ----------
 
+def r1(x: float) -> float:
+    """Round to one decimal, halves up (the same rule as the browser report viewer)."""
+    return math.floor(x * 10 + 0.5) / 10
+
+
 def summarize(rows: list[dict]) -> dict:
     """Citation and mention rates per run and engine, share of voice and top cited domains."""
     ok = [r for r in rows if not r.get("error")]
@@ -300,9 +306,9 @@ def summarize(rows: list[dict]) -> dict:
         n = len(sub)
         ranks = [int(r["citation_rank"]) for r in sub if str(r.get("citation_rank", "")).isdigit()]
         return {"answers": n,
-                "mention_rate": round(100 * sum(int(r["mentioned"] or 0) for r in sub) / n, 1) if n else 0.0,
-                "citation_rate": round(100 * sum(int(r["cited"] or 0) for r in sub) / n, 1) if n else 0.0,
-                "avg_rank": round(sum(ranks) / len(ranks), 1) if ranks else None}
+                "mention_rate": r1(100 * sum(int(r["mentioned"] or 0) for r in sub) / n) if n else 0.0,
+                "citation_rate": r1(100 * sum(int(r["cited"] or 0) for r in sub) / n) if n else 0.0,
+                "avg_rank": r1(sum(ranks) / len(ranks)) if ranks else None}
 
     out = {"runs": runs, "latest": latest, "previous": prev, "errors": len(rows) - len(ok), "engines": {},
            "trend": [], "share_of_voice": [], "top_domains": [], "prompts": []}
@@ -321,7 +327,7 @@ def summarize(rows: list[dict]) -> dict:
         for c in filter(None, (x.strip() for x in (r.get("competitors_mentioned") or "").split(";"))):
             sov[c] += 1
     total = sum(sov.values())
-    out["share_of_voice"] = [{"name": k, "mentions": v, "share": round(100 * v / total, 1) if total else 0.0}
+    out["share_of_voice"] = [{"name": k, "mentions": v, "share": r1(100 * v / total) if total else 0.0}
                              for k, v in sov.most_common()]
     doms = Counter(d for r in latest_rows for d in (r.get("cited_domains") or "").split())
     out["top_domains"] = [{"domain": d, "answers": n} for d, n in doms.most_common(15)]
