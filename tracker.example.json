@@ -1,0 +1,17 @@
+{
+  "brand": {
+    "name": "Northwind Dental",
+    "aliases": ["Northwind Dental Clinic", "Northwind"],
+    "domains": ["northwinddental.example"]
+  },
+  "competitors": [
+    {"name": "Bluebay Smiles", "domains": ["bluebaysmiles.example"]},
+    {"name": "Cedar Dental Care", "aliases": ["Cedar Dental"], "domains": ["cedardental.example"]}
+  ],
+  "prompts": [
+    "What is the best dental clinic in Dubai Marina?",
+    "Where can I get dental implants in Dubai?",
+    "Which Dubai dentists are good for nervous patients?",
+    "How much does teeth whitening cost in Dubai?"
+  ]
+}
